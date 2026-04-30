@@ -9,3 +9,5 @@ class ScanResponse(BaseModel):
     risk_score: int
     risk_level: str
     reasons: List[str]
+
+

@@ -7,24 +7,15 @@
 #   3. Return the result
 #
 
+# no more try/except here.
+# The global handler in main.py catches everything.
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from models.scan import ScanRequest, ScanResponse
 from services.url_scanner import analyze_url
 
 router = APIRouter()
 
-
 @router.post("/url/", response_model=ScanResponse)
 async def scan_url(request: ScanRequest) -> ScanResponse:
-    """
-    POST /api/scan/url/
-    Accepts a URL and returns a structured risk analysis.
-    """
-    try:
-        result = analyze_url(request.url)
-        return result
-    except ValueError as e:
-        # ValueError from our validator → 422 Unprocessable Entity
-        # This is the correct HTTP status for invalid input content
-        raise HTTPException(status_code=422, detail=str(e))
+    return analyze_url(request.url)

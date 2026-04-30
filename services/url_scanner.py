@@ -9,6 +9,9 @@
 from urllib.parse import urlparse
 from models.scan import ScanResponse
 from validators.url_validator import validate_url, is_ip_address
+from core.exceptions import *
+
+
 from core.config import (
     SUSPICIOUS_KEYWORDS,
     SCORE_HTTP,

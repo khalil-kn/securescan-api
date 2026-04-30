@@ -1,11 +1,12 @@
 # main.py
 
-# This is the application entry point.
-# Its only job: create the FastAPI app and wire in the routers.
-# Nothing else belongs here.
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 
-from fastapi import FastAPI
 from api.endpoints import scan
+from core.exceptions import InvalidURLError
+from models.error import ErrorResponse
 
 app = FastAPI(
     title="SecureScan API",
@@ -13,6 +14,43 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Mount the scan router under /api/scan
-# The endpoint itself adds /url/ — so the full path is /api/scan/url/
+# --- Global Exception Handlers ---
+
+@app.exception_handler(InvalidURLError)
+async def invalid_url_handler(request: Request, exc: InvalidURLError):
+    # Catches our custom InvalidURLError from the service layer
+    return JSONResponse(
+        status_code=422,
+        content=ErrorResponse(
+            code=422,
+            message=str(exc)
+        ).model_dump()
+    )
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    # Catches Pydantic validation errors — missing fields, wrong types etc.
+    # FastAPI raises this automatically before your code even runs
+    return JSONResponse(
+        status_code=422,
+        content=ErrorResponse(
+            code=422,
+            message="Invalid request body. Make sure 'url' field is present and is a string."
+        ).model_dump()
+    )
+
+@app.exception_handler(Exception)
+async def generic_error_handler(request: Request, exc: Exception):
+    # Catches anything else — unexpected crashes, bugs, anything unhandled
+    # Never expose the real error message to the client in production
+    return JSONResponse(
+        status_code=500,
+        content=ErrorResponse(
+            code=500,
+            message="An internal server error occurred."
+        ).model_dump()
+    )
+
+# --- Routers ---
+
 app.include_router(scan.router, prefix="/api/scan", tags=["scan"])
