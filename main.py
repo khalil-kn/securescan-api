@@ -8,11 +8,24 @@ from api.endpoints import scan
 from core.exceptions import InvalidURLError
 from models.error import ErrorResponse
 
+
+# add these imports at the top
+from core.middleware import LoggingMiddleware
+from core.logger import logger
+
+
 app = FastAPI(
     title="SecureScan API",
     description="A rule-based URL risk analysis API.",
     version="0.1.0",
 )
+
+# add this line after app = FastAPI(...)
+app.add_middleware(LoggingMiddleware)
+
+# add this line at the very bottom of main.py
+logger.info("SecureScan API started successfully")
+
 
 # --- Global Exception Handlers ---
 
